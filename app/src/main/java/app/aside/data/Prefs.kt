@@ -39,6 +39,10 @@ class Prefs(context: Context) {
         get() = sp.getString("capture_draft", "") ?: ""
         set(v) = edit { putString("capture_draft", v) }
 
+    var lastNotesExport: Long
+        get() = sp.getLong("last_export", 0)
+        set(v) = edit { putLong("last_export", v) }
+
     var aiAssistant: String
         get() = sp.getString("ai", "gemini") ?: "gemini"
         set(v) = edit { putString("ai", v) }

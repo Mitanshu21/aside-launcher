@@ -5,7 +5,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.net.Uri
 import android.provider.Settings
+import android.text.format.DateUtils
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
@@ -13,6 +15,7 @@ import android.widget.TextView
 import app.aside.BaseActivity
 import app.aside.R
 import app.aside.data.AppRef
+import app.aside.data.NotesBackup
 import app.aside.data.Prefs
 import app.aside.util.AiAssistants
 import app.aside.util.dialog
@@ -89,6 +92,13 @@ class SettingsActivity : BaseActivity() {
 
         section("Notes")
         toggle("Open keyboard instantly", prefs.notesKeyboard) { prefs.notesKeyboard = it }
+        val last = prefs.lastNotesExport
+        row(
+            "Export notes",
+            "Save all notes and voice recordings as one .zip · " +
+                if (last == 0L) "never exported" else "last " + DateUtils.getRelativeTimeSpanString(last),
+        ) { startExport() }
+        row("Import notes", "Restore from an Aside .zip backup · existing notes are kept") { startImport() }
 
         section("Gestures")
         row(
@@ -159,8 +169,74 @@ class SettingsActivity : BaseActivity() {
      * Some OEM skins (ColorOS/OxygenOS, MIUI, One UI) silently decline the role dialog.
      * If we still aren't home afterwards, send the user to the system picker instead.
      */
+    @Suppress("DEPRECATION")
+    private fun startExport() {
+        val day = android.text.format.DateFormat.format("yyyy-MM-dd", System.currentTimeMillis())
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("application/zip")
+            .putExtra(Intent.EXTRA_TITLE, "aside-notes-$day.zip")
+        try {
+            startActivityForResult(intent, REQ_EXPORT)
+        } catch (_: Exception) {
+            toast("No file picker available")
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun startImport() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("*/*") // some file managers label .zip as octet-stream
+            .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"))
+        try {
+            startActivityForResult(intent, REQ_IMPORT)
+        } catch (_: Exception) {
+            toast("No file picker available")
+        }
+    }
+
+    /** Runs backup I/O off the main thread, then reports on it. */
+    private fun runBackup(work: () -> String) {
+        toast("Working…")
+        Thread {
+            val message = try {
+                work()
+            } catch (e: Exception) {
+                "Failed: ${e.message ?: e.javaClass.simpleName}"
+            }
+            runOnUiThread {
+                if (!isDestroyed) {
+                    toast(message)
+                    build()
+                }
+            }
+        }.start()
+    }
+
+    private fun export(uri: Uri) = runBackup {
+        val r = contentResolver.openOutputStream(uri, "wt")?.use { NotesBackup.export(this, notesDb, it) }
+            ?: throw java.io.IOException("Can't write to that location")
+        prefs.lastNotesExport = System.currentTimeMillis()
+        "Exported ${r.notes} notes, ${r.recordings} recordings"
+    }
+
+    private fun import(uri: Uri) = runBackup {
+        val r = contentResolver.openInputStream(uri)?.use { NotesBackup.import(this, notesDb, it) }
+            ?: throw java.io.IOException("Can't read that file")
+        if (r.notes == 0) "Nothing new to import, all notes already here"
+        else "Imported ${r.notes} notes, ${r.recordings} recordings"
+    }
+
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == REQ_EXPORT || requestCode == REQ_IMPORT) {
+            val uri = data?.data
+            if (resultCode == RESULT_OK && uri != null) {
+                if (requestCode == REQ_EXPORT) export(uri) else import(uri)
+            }
+            return
+        }
         if (requestCode == REQ_HOME_ROLE) {
             if (isDefaultLauncher()) toast("Aside is now your home app")
             else openHomeSettings()
@@ -191,5 +267,7 @@ class SettingsActivity : BaseActivity() {
 
     companion object {
         private const val REQ_HOME_ROLE = 7
+        private const val REQ_EXPORT = 8
+        private const val REQ_IMPORT = 9
     }
 }

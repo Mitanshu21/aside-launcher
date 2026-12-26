@@ -56,6 +56,21 @@ class NotesDb(context: Context) : SQLiteOpenHelper(context, "notes.db", null, 1)
         })
     }
 
+    /** Insert keeping original timestamps (used by import). */
+    fun insertRaw(text: String, audioPath: String?, audioMs: Long, created: Long, updated: Long): Long =
+        writableDatabase.insert("notes", null, ContentValues().apply {
+            put("text", text)
+            put("audio", audioPath)
+            put("audio_ms", audioMs)
+            put("created", created)
+            put("updated", updated)
+        })
+
+    /** Same creation time + same text = same note (used to skip duplicates on import). */
+    fun exists(created: Long, text: String): Boolean = readableDatabase
+        .query("notes", arrayOf("_id"), "created=? AND text=?", arrayOf(created.toString(), text), null, null, null, "1")
+        .use { it.moveToFirst() }
+
     fun updateText(id: Long, text: String) {
         writableDatabase.update("notes", ContentValues().apply {
             put("text", text)

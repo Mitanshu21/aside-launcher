@@ -44,6 +44,9 @@ your AI assistant or aside into a note**, straight from the home screen.
 - 🎤 **Speak to type**: live speech-to-text.
 - 🔴 **Voice note**: records audio (AAC, ~0.5 MB/min). Any typed text becomes its caption.
 - Tap a note to edit it; long-press to delete. Everything stays on the device (SQLite).
+- **Export / Import** (Settings → Notes): saves all notes and recordings as one `.zip` wherever
+  you choose (Downloads, Google Drive…). Uninstalling deletes app data, so export first.
+  Import merges and skips duplicates.
 
 ## Build & install
 
