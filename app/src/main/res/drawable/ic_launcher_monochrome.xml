@@ -1,0 +1,8 @@
+<!-- Aside mark: lowercase "a" + sparkle. Geometry mirrors branding/make_assets.py. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M30,59 A17,17 0 1,1 64,59 A17,17 0 1,1 30,59 Z M37,59 A10,10 0 1,0 57,59 A10,10 0 1,0 37,59 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M57,45.5 A3.5,3.5 0 0,1 64,45.5 L64,72.5 A3.5,3.5 0 0,1 57,72.5 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M71,27.5 Q72.3,34.7 79.5,36 Q72.3,37.3 71,44.5 Q69.7,37.3 62.5,36 Q69.7,34.7 71,27.5 Z" />
+</vector>
