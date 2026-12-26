@@ -1,0 +1,26 @@
+<resources>
+    <style name="Theme.Launcher" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:textColorHint">@color/text_faint</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
+    <!-- Drawer, notes, settings: dark scrim over the wallpaper -->
+    <style name="Theme.Launcher.Panel">
+        <item name="android:windowBackground">@color/scrim</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Activity</item>
+    </style>
+
+    <style name="HomeText">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:shadowColor">@color/shadow</item>
+        <item name="android:shadowRadius">6</item>
+        <item name="android:shadowDy">1</item>
+        <item name="android:fontFamily">sans-serif-light</item>
+    </style>
+</resources>

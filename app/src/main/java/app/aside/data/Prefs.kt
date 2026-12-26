@@ -1,0 +1,70 @@
+package app.aside.data
+
+import android.content.Context
+import android.content.SharedPreferences
+import android.view.Gravity
+
+class Prefs(context: Context) {
+    private val sp = context.getSharedPreferences("launcher_prefs", Context.MODE_PRIVATE)
+
+    private inline fun edit(block: SharedPreferences.Editor.() -> Unit) = sp.edit().apply(block).apply()
+
+    var homeAppCount: Int
+        get() = sp.getInt("home_count", 4)
+        set(v) = edit { putInt("home_count", v) }
+
+    /** Gravity.START, Gravity.CENTER_HORIZONTAL or Gravity.END */
+    var homeAlignment: Int
+        get() = sp.getInt("home_align", Gravity.START)
+        set(v) = edit { putInt("home_align", v) }
+
+    var showClock: Boolean
+        get() = sp.getBoolean("show_clock", true)
+        set(v) = edit { putBoolean("show_clock", v) }
+
+    var showAiButton: Boolean
+        get() = sp.getBoolean("show_ai", true)
+        set(v) = edit { putBoolean("show_ai", v) }
+
+    var aiAssistant: String
+        get() = sp.getString("ai", "gemini") ?: "gemini"
+        set(v) = edit { putString("ai", v) }
+
+    var autoLaunch: Boolean
+        get() = sp.getBoolean("auto_launch", true)
+        set(v) = edit { putBoolean("auto_launch", v) }
+
+    var drawerKeyboard: Boolean
+        get() = sp.getBoolean("drawer_keyboard", true)
+        set(v) = edit { putBoolean("drawer_keyboard", v) }
+
+    var notesKeyboard: Boolean
+        get() = sp.getBoolean("notes_keyboard", true)
+        set(v) = edit { putBoolean("notes_keyboard", v) }
+
+    var tipShown: Boolean
+        get() = sp.getBoolean("tip_shown", false)
+        set(v) = edit { putBoolean("tip_shown", v) }
+
+    /** Unsaved text in the quick-note box, so nothing is lost if the process dies. */
+    var noteDraft: String
+        get() = sp.getString("note_draft", "") ?: ""
+        set(v) = edit { putString("note_draft", v) }
+
+    var hiddenApps: Set<String>
+        get() = sp.getStringSet("hidden", null)?.toSet() ?: emptySet()
+        set(v) = edit { putStringSet("hidden", HashSet(v)) }
+
+    fun getApp(key: String): AppRef? = AppRef.decode(sp.getString("app_$key", null))
+
+    fun setApp(key: String, ref: AppRef?) = edit {
+        if (ref == null) remove("app_$key") else putString("app_$key", ref.key)
+    }
+
+    companion object {
+        const val KEY_SWIPE_LEFT = "swipe_left"
+        const val KEY_AI_CUSTOM = "ai_custom"
+        const val MAX_HOME_APPS = 8
+        fun homeKey(slot: Int) = "home_$slot"
+    }
+}
