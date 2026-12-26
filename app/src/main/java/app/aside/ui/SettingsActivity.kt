@@ -43,7 +43,7 @@ class SettingsActivity : BaseActivity() {
         })
 
         section("General")
-        row("Default launcher", if (isDefaultLauncher()) "Aside Launcher is your home app" else "Tap to set as home app") {
+        row("Default launcher", if (isDefaultLauncher()) "Aside Launcher is your home app · tap to change" else "Not set · tap to make Aside your home app") {
             requestDefaultLauncher()
         }
 
@@ -133,16 +133,59 @@ class SettingsActivity : BaseActivity() {
 
     @Suppress("DEPRECATION")
     private fun requestDefaultLauncher() {
+        if (isDefaultLauncher()) {
+            // Already home: let the user switch away if they want to.
+            openHomeSettings()
+            return
+        }
         if (Build.VERSION.SDK_INT >= 29) {
             val rm = getSystemService(RoleManager::class.java)
-            if (rm.isRoleAvailable(RoleManager.ROLE_HOME) && !rm.isRoleHeld(RoleManager.ROLE_HOME)) {
+            if (rm.isRoleAvailable(RoleManager.ROLE_HOME)) {
                 try {
-                    startActivityForResult(rm.createRequestRoleIntent(RoleManager.ROLE_HOME), 7)
+                    startActivityForResult(rm.createRequestRoleIntent(RoleManager.ROLE_HOME), REQ_HOME_ROLE)
                     return
                 } catch (_: Exception) {
                 }
             }
         }
-        startSafely(Intent(Settings.ACTION_HOME_SETTINGS))
+        openHomeSettings()
+    }
+
+    /**
+     * Some OEM skins (ColorOS/OxygenOS, MIUI, One UI) silently decline the role dialog.
+     * If we still aren't home afterwards, send the user to the system picker instead.
+     */
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == REQ_HOME_ROLE) {
+            if (isDefaultLauncher()) toast("Aside is now your home app")
+            else openHomeSettings()
+            build()
+            return
+        }
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+
+    private fun openHomeSettings() {
+        val candidates = listOf(
+            Intent(Settings.ACTION_HOME_SETTINGS),
+            Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS),
+            Intent(Settings.ACTION_SETTINGS),
+        )
+        for (intent in candidates) {
+            try {
+                startActivity(intent)
+                if (intent.action != Settings.ACTION_HOME_SETTINGS) {
+                    toast("Open Default apps → Home app and choose Aside Launcher")
+                }
+                return
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    companion object {
+        private const val REQ_HOME_ROLE = 7
     }
 }
