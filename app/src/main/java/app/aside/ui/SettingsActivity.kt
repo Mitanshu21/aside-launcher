@@ -62,6 +62,8 @@ class SettingsActivity : BaseActivity() {
                 }.show()
         }
         toggle("Show clock & date", prefs.showClock) { prefs.showClock = it }
+        toggle("Show time left today", prefs.showDayProgress) { prefs.showDayProgress = it }
+        toggle("Show latest note on home", prefs.showLatestNote) { prefs.showLatestNote = it }
         row("Swipe left opens", appLabel(prefs.getApp(Prefs.KEY_SWIPE_LEFT)) ?: "Nothing") {
             dialog().setTitle("Swipe left opens")
                 .setItems(arrayOf("Choose app…", "Nothing")) { _, w ->
@@ -71,7 +73,7 @@ class SettingsActivity : BaseActivity() {
 
         section("AI assistant")
         row("Assistant", AiAssistants.label(this)) { AiAssistants.choose(this) { build() } }
-        toggle("Show AI button on home", prefs.showAiButton) { prefs.showAiButton = it }
+        toggle("Show capture bar on home", prefs.showAiButton) { prefs.showAiButton = it }
 
         section("App drawer")
         toggle("Auto-open when only one app matches", prefs.autoLaunch) { prefs.autoLaunch = it }
@@ -91,9 +93,11 @@ class SettingsActivity : BaseActivity() {
         section("Gestures")
         row(
             "How to use",
-            "Swipe up — all apps\nSwipe right — notes\nSwipe left — your chosen app\nSwipe down — notifications\n" +
-                "Long-press empty space — settings\nLong-press a home app — change it\nLong-press AI button — change assistant\n" +
-                "Tap clock / date — alarms / calendar",
+            "Capture bar — type or speak, then Ask AI or Save note\n" +
+                "Swipe up — apps (type anything to ask AI, note or search)\nSwipe right — notes\n" +
+                "Swipe left — your chosen app\nSwipe down — notifications\n" +
+                "Long-press empty space — settings\nLong-press a home app — change it\n" +
+                "Long-press capture bar — change assistant\nTap clock / date — alarms / calendar",
             null,
         )
     }

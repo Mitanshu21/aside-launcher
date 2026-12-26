@@ -26,6 +26,19 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("show_ai", true)
         set(v) = edit { putBoolean("show_ai", v) }
 
+    var showDayProgress: Boolean
+        get() = sp.getBoolean("show_day", true)
+        set(v) = edit { putBoolean("show_day", v) }
+
+    var showLatestNote: Boolean
+        get() = sp.getBoolean("show_latest_note", true)
+        set(v) = edit { putBoolean("show_latest_note", v) }
+
+    /** Unsent text in the capture sheet. */
+    var captureDraft: String
+        get() = sp.getString("capture_draft", "") ?: ""
+        set(v) = edit { putString("capture_draft", v) }
+
     var aiAssistant: String
         get() = sp.getString("ai", "gemini") ?: "gemini"
         set(v) = edit { putString("ai", v) }

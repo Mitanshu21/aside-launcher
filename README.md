@@ -1,34 +1,49 @@
 # Aside Launcher
 
-A minimal, text-only Android launcher with an AI assistant button and built-in quick notes
-(typed, dictated, or recorded voice). Inspired by the ideas in
-[Olauncher](https://github.com/tanujnotes/olauncher), written from scratch.
+A calm, minimal Android launcher built around one idea: **anything on your mind goes either to
+your AI assistant or aside into a note**, straight from the home screen.
 
-- **Zero dependencies**: framework-only Kotlin, release APK is about 75 KB.
+- **Zero dependencies**: framework-only Kotlin, release APK is about 85 KB.
 - **Fast**: the app list is loaded once off the main thread and cached in memory. It refreshes
-  only when a package or profile changes. No icons are loaded and the drawer does no work when it opens.
+  only when a package or profile changes, and no icons are loaded.
 
-## Gestures (home screen)
+## Home screen
+
+- **Capture bar** (bottom, in thumb reach): *"✦ Ask Claude or jot…"*. Type or speak, then
+  - **Ask**: your text is sent straight into your assistant (Gemini, ChatGPT, Claude,
+    Perplexity, Copilot, device assistant, or any app). With an empty box it just opens the assistant.
+  - **Save note**: keeps it as a note.
+- **Aside**: your latest note, always visible. Tap it to open Notes.
+- **Time left today**: a thin progress line under the clock.
+- Up to 8 favourite apps, aligned left, center or right.
+
+## Gestures
 
 | Gesture | Action |
 |---|---|
-| Swipe up | App drawer (search-first, keyboard opens) |
-| **Swipe right** | **Notes** |
+| Swipe up | App drawer |
+| Swipe right | Notes |
 | Swipe left | App you choose in settings |
 | Swipe down | Notification shade |
 | Long-press empty space | Settings |
 | Long-press a home app | Change / remove / app info |
-| **Tap AI button** | **Opens your assistant** (Gemini, ChatGPT, Claude, Perplexity, Copilot, device assistant, or any app) |
-| Long-press AI button | Choose assistant |
+| Long-press capture bar | Choose assistant |
 | Tap clock / date | Alarms / calendar |
+
+## App drawer
+
+- **Frequent**: your most-opened apps on top (counted on-device only).
+- A–Z sections, search by name, word start or initials (`ym` → YouTube Music).
+- Auto-opens when only one app matches.
+- Type something that isn't an app to get **Ask AI**, **Save as note** or **Search the web**.
+- Long-press an app to see app info, hide it, or uninstall it.
 
 ## Notes
 
-- Opens with the cursor already in the box. Type and swipe away, and it's saved automatically.
-- 🎤 **Speak to type**: live speech-to-text into the note.
-- 🔴 **Voice note**: records audio (AAC, ~0.5 MB/min). Any typed text becomes its caption. Play it back from the list.
-- Tap a note to edit (with dictation); long-press to delete.
-- Stored locally in SQLite. Recordings are in the app's private storage.
+- Opens with the cursor ready. Type and swipe away, and it's saved automatically.
+- 🎤 **Speak to type**: live speech-to-text.
+- 🔴 **Voice note**: records audio (AAC, ~0.5 MB/min). Any typed text becomes its caption.
+- Tap a note to edit it; long-press to delete. Everything stays on the device (SQLite).
 
 ## Build & install
 
@@ -47,7 +62,9 @@ in `app/build.gradle.kts` before publishing.
 ```
 app/src/main/java/app/aside/
   LauncherApp.kt, BaseActivity.kt   app singletons, swipe/mic/back plumbing
-  data/   AppRepository (app cache via LauncherApps), Prefs, NotesDb (SQLite)
-  ui/     HomeActivity, AppDrawerActivity, NotesActivity, NoteEditorActivity, SettingsActivity
-  util/   AiAssistants, DictationController, VoiceRecorder/AudioPlayer, gestures & insets
+  data/   AppRepository (app cache + usage), Prefs, NotesDb (SQLite)
+  ui/     HomeActivity, CaptureActivity, AppDrawerActivity, NotesActivity,
+          NoteEditorActivity, SettingsActivity
+  util/   AiAssistants (open / ask / web search), DictationController,
+          VoiceRecorder/AudioPlayer, gestures & insets
 ```

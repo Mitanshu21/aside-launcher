@@ -30,6 +30,7 @@ class AppRepository(private val context: Context) {
     private val executor = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     private val listeners = LinkedHashSet<() -> Unit>()
+    private val usage = context.getSharedPreferences("usage", Context.MODE_PRIVATE)
 
     @Volatile
     var apps: List<AppInfo> = emptyList()
@@ -104,6 +105,14 @@ class AppRepository(private val context: Context) {
         return result.sortedWith(compareBy(collator) { it.label })
     }
 
+    /** Most-opened apps (opened at least twice), for the drawer's "Frequent" section. */
+    fun frequent(from: List<AppInfo>, limit: Int): List<AppInfo> = from
+        .map { it to usage.getInt(it.ref.key, 0) }
+        .filter { it.second >= 2 }
+        .sortedByDescending { it.second }
+        .take(limit)
+        .map { it.first }
+
     fun find(ref: AppRef): AppInfo? = apps.firstOrNull { it.ref == ref }
 
     fun findByPackage(pkg: String): AppInfo? = apps.firstOrNull { it.ref.pkg == pkg }
@@ -115,6 +124,7 @@ class AppRepository(private val context: Context) {
         }
         try {
             launcherApps.startMainActivity(app.component, app.user, bounds, opts)
+            usage.edit().putInt(app.ref.key, usage.getInt(app.ref.key, 0) + 1).apply()
         } catch (e: Exception) {
             Toast.makeText(activity, "Can't open ${app.label}", Toast.LENGTH_SHORT).show()
             refresh()

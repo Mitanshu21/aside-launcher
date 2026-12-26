@@ -59,6 +59,12 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".ui.CaptureActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Launcher.Sheet"
+            android:windowSoftInputMode="adjustResize|stateAlwaysVisible" />
+
+        <activity
             android:name=".ui.NotesActivity"
             android:exported="false"
             android:theme="@style/Theme.Launcher.Panel"

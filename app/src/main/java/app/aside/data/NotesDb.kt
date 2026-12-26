@@ -37,6 +37,10 @@ class NotesDb(context: Context) : SQLiteOpenHelper(context, "notes.db", null, 1)
         .query("notes", null, null, null, null, null, "updated DESC")
         .use { c -> buildList { while (c.moveToNext()) add(c.toNote()) } }
 
+    fun latest(): Note? = readableDatabase
+        .query("notes", null, null, null, null, null, "updated DESC", "1")
+        .use { c -> if (c.moveToFirst()) c.toNote() else null }
+
     fun get(id: Long): Note? = readableDatabase
         .query("notes", null, "_id=?", arrayOf(id.toString()), null, null, null)
         .use { c -> if (c.moveToFirst()) c.toNote() else null }
