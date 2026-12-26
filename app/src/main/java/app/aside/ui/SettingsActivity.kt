@@ -110,6 +110,15 @@ class SettingsActivity : BaseActivity() {
                 "Long-press capture bar — change assistant\nTap clock / date — alarms / calendar",
             null,
         )
+
+        section("About")
+        row("Privacy policy", "No data leaves your phone · tap to read") {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL)))
+            } catch (_: android.content.ActivityNotFoundException) {
+                android.widget.Toast.makeText(this, PRIVACY_URL, android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     private fun appLabel(ref: AppRef?) = ref?.let { repo.find(it)?.label }
@@ -269,5 +278,6 @@ class SettingsActivity : BaseActivity() {
         private const val REQ_HOME_ROLE = 7
         private const val REQ_EXPORT = 8
         private const val REQ_IMPORT = 9
+        private const val PRIVACY_URL = "https://mitanshu21.github.io/aside-launcher/privacy.html"
     }
 }

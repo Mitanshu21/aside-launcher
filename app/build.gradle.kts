@@ -10,7 +10,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.aside"
+        applicationId = "com.aside"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
