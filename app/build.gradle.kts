@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -15,14 +17,29 @@ android {
         versionName = "1.0"
     }
 
+    // Upload key lives outside the repo (default ~/.aside-keys/keystore.properties,
+    // override with -PasideKeystore=/path/to/keystore.properties). Never commit it.
+    val keystorePropsFile = file(
+        (project.findProperty("asideKeystore") as String?)
+            ?: "${System.getProperty("user.home")}/.aside-keys/keystore.properties"
+    )
+    val uploadSigning = if (keystorePropsFile.isFile) {
+        val props = Properties().apply { keystorePropsFile.inputStream().use { load(it) } }
+        signingConfigs.create("upload") {
+            storeFile = file(props.getProperty("storeFile"))
+            storePassword = props.getProperty("storePassword")
+            keyAlias = props.getProperty("keyAlias")
+            keyPassword = props.getProperty("keyPassword")
+        }
+    } else null
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Signed with the debug key so the release APK installs right away.
-            // Replace with your own keystore before publishing to the Play Store.
-            signingConfig = signingConfigs.getByName("debug")
+            // Play-ready when the upload key is present; otherwise debug-signed so it still installs.
+            signingConfig = uploadSigning ?: signingConfigs.getByName("debug")
         }
     }
 
