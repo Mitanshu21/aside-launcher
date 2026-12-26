@@ -7,6 +7,13 @@ your AI assistant or aside into a note**, straight from the home screen.
 - **Fast**: the app list is loaded once off the main thread and cached in memory. It refreshes
   only when a package or profile changes, and no icons are loaded.
 
+<p align="center">
+  <img src="docs/screenshots/1-home.png" width="200" alt="Home screen with clock, latest note, favourite apps and capture bar">
+  <img src="docs/screenshots/2-capture.png" width="200" alt="Capture bar with text, offering Save note or Ask">
+  <img src="docs/screenshots/3-notes.png" width="200" alt="Notes panel">
+  <img src="docs/screenshots/4-search.png" width="200" alt="App search offering Ask AI, Save as note or Search the web">
+</p>
+
 ## Home screen
 
 - **Capture bar** (bottom, in thumb reach): *"✦ Ask Claude or jot…"*. Type or speak, then
