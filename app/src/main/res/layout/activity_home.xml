@@ -17,6 +17,23 @@
         android:paddingEnd="32dp"
         android:paddingBottom="20dp">
 
+        <!-- Shown only while Aside isn't the default home app. -->
+        <TextView
+            android:id="@+id/setDefault"
+            style="@style/HomeText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_pill"
+            android:fontFamily="sans-serif-medium"
+            android:paddingStart="14dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="8dp"
+            android:text="Make Aside your home app  ›"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
         <TextClock
             android:id="@+id/date"
             style="@style/HomeText"

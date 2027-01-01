@@ -15,6 +15,7 @@ import app.aside.BaseActivity
 import app.aside.R
 import app.aside.data.Prefs
 import app.aside.util.AiAssistants
+import app.aside.util.DefaultHome
 import app.aside.util.PlayReview
 import app.aside.util.Swipe
 import app.aside.util.createSwipeDetector
@@ -41,6 +42,7 @@ class HomeActivity : BaseActivity() {
     private lateinit var asideText: TextView
     private lateinit var captureBar: View
     private lateinit var captureHint: TextView
+    private lateinit var setDefault: View
 
     private val handler = Handler(Looper.getMainLooper())
     private val dayTicker = object : Runnable {
@@ -67,6 +69,8 @@ class HomeActivity : BaseActivity() {
         asideText = findViewById(R.id.asideText)
         captureBar = findViewById(R.id.captureBar)
         captureHint = findViewById(R.id.captureHint)
+        setDefault = findViewById(R.id.setDefault)
+        setDefault.setOnClickListener { DefaultHome.request(this) }
         root.padForSystemBars(includeIme = false)
 
         gestures = createSwipeDetector(this) { dir ->
@@ -112,7 +116,32 @@ class HomeActivity : BaseActivity() {
         renderAside()
         renderHomeApps()
         renderCapture()
+        renderDefaultHome()
         PlayReview.onHomeOpened(this)
+    }
+
+    /**
+     * Until Aside is the default home app, a swipe-up in recents closes it and the old
+     * launcher comes back. Offer Android's one-tap dialog once on first launch, and keep a
+     * small pill at the top of the screen until it's set.
+     */
+    private fun renderDefaultHome() {
+        val isDefault = DefaultHome.isDefault(this)
+        setDefault.visibility = if (isDefault) View.GONE else View.VISIBLE
+        if (!isDefault && !prefs.defaultHomeAsked && DefaultHome.canAskInline(this)) {
+            prefs.defaultHomeAsked = true
+            DefaultHome.request(this)
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == DefaultHome.REQ_ROLE) {
+            DefaultHome.onResult(this)
+            return
+        }
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onPause() {

@@ -1,12 +1,8 @@
 package app.aside.ui
 
-import android.app.role.RoleManager
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import android.net.Uri
-import android.provider.Settings
 import android.text.format.DateUtils
 import android.view.Gravity
 import android.view.View
@@ -18,6 +14,7 @@ import app.aside.data.AppRef
 import app.aside.data.NotesBackup
 import app.aside.data.Prefs
 import app.aside.util.AiAssistants
+import app.aside.util.DefaultHome
 import app.aside.util.dialog
 import app.aside.util.padForSystemBars
 
@@ -145,39 +142,13 @@ class SettingsActivity : BaseActivity() {
     private fun toggle(title: String, value: Boolean, set: (Boolean) -> Unit) =
         row(title, if (value) "On" else "Off") { set(!value); build() }
 
-    @Suppress("DEPRECATION")
-    private fun isDefaultLauncher(): Boolean {
-        if (Build.VERSION.SDK_INT >= 29) {
-            return getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_HOME)
-        }
-        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-        return packageManager.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName == packageName
-    }
+    private fun isDefaultLauncher() = DefaultHome.isDefault(this)
 
-    @Suppress("DEPRECATION")
     private fun requestDefaultLauncher() {
-        if (isDefaultLauncher()) {
-            // Already home: let the user switch away if they want to.
-            openHomeSettings()
-            return
-        }
-        if (Build.VERSION.SDK_INT >= 29) {
-            val rm = getSystemService(RoleManager::class.java)
-            if (rm.isRoleAvailable(RoleManager.ROLE_HOME)) {
-                try {
-                    startActivityForResult(rm.createRequestRoleIntent(RoleManager.ROLE_HOME), REQ_HOME_ROLE)
-                    return
-                } catch (_: Exception) {
-                }
-            }
-        }
-        openHomeSettings()
+        // Already home: let the user switch away if they want to.
+        if (isDefaultLauncher()) DefaultHome.openHomeSettings(this) else DefaultHome.request(this)
     }
 
-    /**
-     * Some OEM skins (ColorOS/OxygenOS, MIUI, One UI) silently decline the role dialog.
-     * If we still aren't home afterwards, send the user to the system picker instead.
-     */
     @Suppress("DEPRECATION")
     private fun startExport() {
         val day = android.text.format.DateFormat.format("yyyy-MM-dd", System.currentTimeMillis())
@@ -246,9 +217,8 @@ class SettingsActivity : BaseActivity() {
             }
             return
         }
-        if (requestCode == REQ_HOME_ROLE) {
-            if (isDefaultLauncher()) toast("Aside is now your home app")
-            else openHomeSettings()
+        if (requestCode == DefaultHome.REQ_ROLE) {
+            if (DefaultHome.onResult(this)) toast("Aside is now your home app")
             build()
             return
         }
@@ -256,26 +226,7 @@ class SettingsActivity : BaseActivity() {
         super.onActivityResult(requestCode, resultCode, data)
     }
 
-    private fun openHomeSettings() {
-        val candidates = listOf(
-            Intent(Settings.ACTION_HOME_SETTINGS),
-            Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS),
-            Intent(Settings.ACTION_SETTINGS),
-        )
-        for (intent in candidates) {
-            try {
-                startActivity(intent)
-                if (intent.action != Settings.ACTION_HOME_SETTINGS) {
-                    toast("Open Default apps → Home app and choose Aside Launcher")
-                }
-                return
-            } catch (_: Exception) {
-            }
-        }
-    }
-
     companion object {
-        private const val REQ_HOME_ROLE = 7
         private const val REQ_EXPORT = 8
         private const val REQ_IMPORT = 9
         private const val PRIVACY_URL = "https://mitanshu21.github.io/aside-launcher/privacy.html"

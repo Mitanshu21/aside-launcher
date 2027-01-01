@@ -74,6 +74,11 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("review_asked", false)
         set(v) = edit { putBoolean("review_asked", v) }
 
+    /** Android's "set as default home app" dialog was offered on first launch. */
+    var defaultHomeAsked: Boolean
+        get() = sp.getBoolean("default_home_asked", false)
+        set(v) = edit { putBoolean("default_home_asked", v) }
+
     var tipShown: Boolean
         get() = sp.getBoolean("tip_shown", false)
         set(v) = edit { putBoolean("tip_shown", v) }
