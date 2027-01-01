@@ -64,10 +64,19 @@ class SettingsActivity : BaseActivity() {
         toggle("Show clock & date", prefs.showClock) { prefs.showClock = it }
         toggle("Show time left today", prefs.showDayProgress) { prefs.showDayProgress = it }
         toggle("Show latest note on home", prefs.showLatestNote) { prefs.showLatestNote = it }
-        row("Swipe left opens", appLabel(prefs.getApp(Prefs.KEY_SWIPE_LEFT)) ?: "Nothing") {
+        val swipeLeft = when (prefs.swipeLeft) {
+            Prefs.SWIPE_GOALS -> "Goals"
+            Prefs.SWIPE_APP -> appLabel(prefs.getApp(Prefs.KEY_SWIPE_LEFT)) ?: "App not installed"
+            else -> "Nothing"
+        }
+        row("Swipe left opens", swipeLeft) {
             dialog().setTitle("Swipe left opens")
-                .setItems(arrayOf("Choose app…", "Nothing")) { _, w ->
-                    if (w == 0) pick(Prefs.KEY_SWIPE_LEFT) else { prefs.setApp(Prefs.KEY_SWIPE_LEFT, null); build() }
+                .setItems(arrayOf("Goals", "Choose app…", "Nothing")) { _, w ->
+                    when (w) {
+                        0 -> { prefs.swipeLeft = Prefs.SWIPE_GOALS; build() }
+                        1 -> pick(Prefs.KEY_SWIPE_LEFT)
+                        else -> { prefs.swipeLeft = Prefs.SWIPE_NONE; build() }
+                    }
                 }.show()
         }
 
@@ -96,6 +105,10 @@ class SettingsActivity : BaseActivity() {
                 if (last == 0L) "never exported" else "last " + DateUtils.getRelativeTimeSpanString(last),
         ) { startExport() }
         row("Import notes", "Restore from an Aside .zip backup · existing notes are kept") { startImport() }
+
+        section("Goals")
+        row("Export goals", "Save tasks and goals as a .json file") { startGoalsExport() }
+        row("Import goals", "Merge a .json from Aside or the Goals web app · nothing here is removed") { startGoalsImport() }
 
         section("Gestures")
         row(
@@ -176,6 +189,52 @@ class SettingsActivity : BaseActivity() {
         }
     }
 
+    @Suppress("DEPRECATION")
+    private fun startGoalsExport() {
+        val day = android.text.format.DateFormat.format("yyyy-MM-dd", System.currentTimeMillis())
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("application/json")
+            .putExtra(Intent.EXTRA_TITLE, "aside-goals-$day.json")
+        try {
+            startActivityForResult(intent, REQ_GOALS_EXPORT)
+        } catch (_: Exception) {
+            toast("No file picker available")
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun startGoalsImport() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("*/*") // .json is often labelled octet-stream or text/plain
+            .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain", "application/octet-stream"))
+        try {
+            startActivityForResult(intent, REQ_GOALS_IMPORT)
+        } catch (_: Exception) {
+            toast("No file picker available")
+        }
+    }
+
+    /** Small file, and the store notifies listeners, so this runs on the main thread. */
+    private fun goalsFile(uri: Uri, export: Boolean) {
+        val store = app.aside.goals.GoalsHolder.get(this)
+        val msg = try {
+            if (export) {
+                contentResolver.openOutputStream(uri, "wt")?.use { store.export(it) } ?: throw java.io.IOException("Can't write there")
+                "Goals exported"
+            } else {
+                val added = contentResolver.openInputStream(uri)?.use { store.import(it) } ?: throw java.io.IOException("Can't read that file")
+                if (added == 0) "Merged · nothing new" else "Imported $added new items"
+            }
+        } catch (e: org.json.JSONException) {
+            "That isn't a goals .json file"
+        } catch (e: Exception) {
+            "Failed: ${e.message ?: e.javaClass.simpleName}"
+        }
+        toast(msg)
+    }
+
     /** Runs backup I/O off the main thread, then reports on it. */
     private fun runBackup(work: () -> String) {
         toast("Working…")
@@ -217,6 +276,11 @@ class SettingsActivity : BaseActivity() {
             }
             return
         }
+        if (requestCode == REQ_GOALS_EXPORT || requestCode == REQ_GOALS_IMPORT) {
+            val uri = data?.data
+            if (resultCode == RESULT_OK && uri != null) goalsFile(uri, export = requestCode == REQ_GOALS_EXPORT)
+            return
+        }
         if (requestCode == DefaultHome.REQ_ROLE) {
             if (DefaultHome.onResult(this)) toast("Aside is now your home app")
             build()
@@ -229,6 +293,8 @@ class SettingsActivity : BaseActivity() {
     companion object {
         private const val REQ_EXPORT = 8
         private const val REQ_IMPORT = 9
+        private const val REQ_GOALS_EXPORT = 10
+        private const val REQ_GOALS_IMPORT = 11
         private const val PRIVACY_URL = "https://mitanshu21.github.io/aside-launcher/privacy.html"
     }
 }

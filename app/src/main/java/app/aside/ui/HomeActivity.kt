@@ -78,7 +78,7 @@ class HomeActivity : BaseActivity() {
                 Swipe.UP -> openDrawer()
                 Swipe.DOWN -> expandNotifications(this)
                 Swipe.RIGHT -> openNotes()
-                Swipe.LEFT -> openSwipeLeftApp()
+                Swipe.LEFT -> openSwipeLeft()
             }
             true
         }
@@ -100,7 +100,7 @@ class HomeActivity : BaseActivity() {
         if (!prefs.tipShown) {
             prefs.tipShown = true
             Toast.makeText(
-                this, "Swipe up: apps · Swipe right: notes · Long-press: settings", Toast.LENGTH_LONG,
+                this, "Swipe up: apps · Right: notes · Left: goals · Long-press: settings", Toast.LENGTH_LONG,
             ).show()
         }
     }
@@ -230,8 +230,17 @@ class HomeActivity : BaseActivity() {
         slide(R.anim.slide_in_left, R.anim.hold)
     }
 
-    private fun openSwipeLeftApp() {
-        val app = prefs.getApp(Prefs.KEY_SWIPE_LEFT)?.let(repo::find)
-        if (app != null) repo.launch(this, app) else toast("Choose a swipe-left app in settings (long-press home)")
+    private fun openSwipeLeft() {
+        when (prefs.swipeLeft) {
+            Prefs.SWIPE_GOALS -> {
+                startActivity(Intent(this, GoalsActivity::class.java))
+                slide(R.anim.slide_in_right, R.anim.hold)
+            }
+            Prefs.SWIPE_APP -> {
+                val app = prefs.getApp(Prefs.KEY_SWIPE_LEFT)?.let(repo::find)
+                if (app != null) repo.launch(this, app) else toast("That app isn't installed. Long-press home → Swipe left opens")
+            }
+            else -> {}
+        }
     }
 }

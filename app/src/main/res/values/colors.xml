@@ -10,4 +10,8 @@
     <color name="sheet">#F2161616</color>
     <color name="rec">#FFFF6B6B</color>
     <color name="shadow">#99000000</color>
+    <!-- Goals: on track / behind / over -->
+    <color name="good">#FF8FD6A4</color>
+    <color name="warn">#FFFFC27A</color>
+    <color name="bad">#FFFF6B6B</color>
 </resources>

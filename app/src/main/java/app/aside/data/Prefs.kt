@@ -79,6 +79,14 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("default_home_asked", false)
         set(v) = edit { putBoolean("default_home_asked", v) }
 
+    /**
+     * What a left swipe on home opens: SWIPE_GOALS, SWIPE_APP or SWIPE_NONE. Anyone who had
+     * already picked an app keeps it; everyone else gets the Goals page.
+     */
+    var swipeLeft: String
+        get() = sp.getString("swipe_left_mode", null) ?: if (getApp(KEY_SWIPE_LEFT) != null) SWIPE_APP else SWIPE_GOALS
+        set(v) = edit { putString("swipe_left_mode", v) }
+
     var tipShown: Boolean
         get() = sp.getBoolean("tip_shown", false)
         set(v) = edit { putBoolean("tip_shown", v) }
@@ -96,10 +104,15 @@ class Prefs(context: Context) {
 
     fun setApp(key: String, ref: AppRef?) = edit {
         if (ref == null) remove("app_$key") else putString("app_$key", ref.key)
+        // Picking a swipe-left app is what switches swipe left over to it.
+        if (key == KEY_SWIPE_LEFT && ref != null) putString("swipe_left_mode", SWIPE_APP)
     }
 
     companion object {
         const val KEY_SWIPE_LEFT = "swipe_left"
+        const val SWIPE_GOALS = "goals"
+        const val SWIPE_APP = "app"
+        const val SWIPE_NONE = "none"
         const val MAX_HOME_APPS = 8
         fun homeKey(slot: Int) = "home_$slot"
     }
