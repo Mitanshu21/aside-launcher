@@ -80,7 +80,6 @@ class Prefs(context: Context) {
 
     companion object {
         const val KEY_SWIPE_LEFT = "swipe_left"
-        const val KEY_AI_CUSTOM = "ai_custom"
         const val MAX_HOME_APPS = 8
         fun homeKey(slot: Int) = "home_$slot"
     }

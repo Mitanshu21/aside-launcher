@@ -173,7 +173,6 @@ class AppDrawerActivity : BaseActivity() {
         val key = pickKey
         if (key != null) {
             prefs.setApp(key, app.ref)
-            if (key == Prefs.KEY_AI_CUSTOM) prefs.aiAssistant = "custom"
             close()
         } else {
             repo.launch(this, app, from)

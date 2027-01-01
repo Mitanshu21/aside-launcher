@@ -7,34 +7,36 @@ import android.content.Intent
 import android.net.Uri
 import android.view.View
 import android.widget.Toast
-import app.aside.data.Prefs
 import app.aside.launcher
-import app.aside.ui.AppDrawerActivity
 
 /** The AI button on the home screen: a one-tap shortcut to the user's chosen assistant. */
 object AiAssistants {
-    data class Assistant(val id: String, val name: String, val pkg: String?)
+    data class Assistant(val id: String, val name: String, val pkg: String?, val storeNote: String? = null)
 
+    /**
+     * Only real AI assistant apps, each with its Google Play package (checked against the
+     * live Play Store), so "Install" always lands on the right listing.
+     * Copilot no longer has its own Play listing; Microsoft ships it in the Bing app.
+     */
     val all = listOf(
         Assistant("gemini", "Gemini", "com.google.android.apps.bard"),
         Assistant("chatgpt", "ChatGPT", "com.openai.chatgpt"),
         Assistant("claude", "Claude", "com.anthropic.claude"),
         Assistant("perplexity", "Perplexity", "ai.perplexity.app.android"),
-        Assistant("copilot", "Copilot", "com.microsoft.copilot"),
+        Assistant("copilot", "Copilot", "com.microsoft.bing", "Copilot comes in the Microsoft Bing app."),
+        Assistant("grok", "Grok", "ai.x.grok"),
+        Assistant("meta", "Meta AI", "com.facebook.stella"),
+        Assistant("deepseek", "DeepSeek", "com.deepseek.chat"),
+        Assistant("claude_duet", "Claude Duet", "com.anthropic.aibo"),
         Assistant("system", "Device assistant", null),
-        Assistant("custom", "Other app…", null),
     )
 
+    /** Unknown ids (including the removed "custom" option) fall back to Gemini. */
     fun current(ctx: Context) = all.firstOrNull { it.id == ctx.launcher.prefs.aiAssistant } ?: all[0]
 
     fun label(ctx: Context): String {
         val a = current(ctx)
-        return when (a.id) {
-            "custom" -> ctx.launcher.prefs.getApp(Prefs.KEY_AI_CUSTOM)
-                ?.let { ctx.launcher.repo.find(it)?.label } ?: "AI"
-            "system" -> "Assistant"
-            else -> a.name
-        }
+        return if (a.id == "system") "Assistant" else a.name
     }
 
     /**
@@ -45,18 +47,14 @@ object AiAssistants {
     fun ask(activity: Activity, text: String): Boolean {
         val a = current(activity)
         val repo = activity.launcher.repo
-        val pkg = when (a.id) {
-            "custom" -> activity.launcher.prefs.getApp(Prefs.KEY_AI_CUSTOM)?.pkg
-            "system" -> null
-            else -> a.pkg
-        }
+        val pkg = a.pkg
         if (pkg == null) {
             copyToClipboard(activity, text)
             openSystemAssistant(activity)
             return true
         }
         if (repo.loaded && repo.findByPackage(pkg) == null) {
-            if (a.pkg != null) offerInstall(activity, a) {} else pickCustom(activity)
+            offerInstall(activity, a) {}
             return false
         }
         val send = Intent(Intent.ACTION_SEND)
@@ -101,11 +99,6 @@ object AiAssistants {
         val a = current(activity)
         when (a.id) {
             "system" -> openSystemAssistant(activity)
-            "custom" -> {
-                val app = activity.launcher.prefs.getApp(Prefs.KEY_AI_CUSTOM)?.let(repo::find)
-                if (app == null) { pickCustom(activity); return false }
-                repo.launch(activity, app, from)
-            }
             else -> {
                 val app = repo.findByPackage(a.pkg!!)
                 when {
@@ -120,32 +113,26 @@ object AiAssistants {
 
     fun choose(activity: Activity, onChosen: () -> Unit) {
         val prefs = activity.launcher.prefs
-        val checked = all.indexOfFirst { it.id == prefs.aiAssistant }
+        val repo = activity.launcher.repo
+        val checked = all.indexOfFirst { it.id == current(activity).id }
+        val names = all.map { a ->
+            val missing = a.pkg != null && repo.loaded && repo.findByPackage(a.pkg) == null
+            if (missing) "${a.name}  ·  not installed" else a.name
+        }
         activity.dialog()
             .setTitle("AI assistant")
-            .setSingleChoiceItems(all.map { it.name }.toTypedArray(), checked) { d, which ->
+            .setSingleChoiceItems(names.toTypedArray(), checked) { d, which ->
                 d.dismiss()
-                val a = all[which]
-                if (a.id == "custom") {
-                    pickCustom(activity)
-                } else {
-                    prefs.aiAssistant = a.id
-                    onChosen()
-                }
+                prefs.aiAssistant = all[which].id
+                onChosen()
             }
             .show()
-    }
-
-    private fun pickCustom(activity: Activity) {
-        activity.startActivity(
-            Intent(activity, AppDrawerActivity::class.java).putExtra(AppDrawerActivity.EXTRA_PICK, Prefs.KEY_AI_CUSTOM)
-        )
     }
 
     private fun offerInstall(activity: Activity, a: Assistant, onChanged: () -> Unit) {
         activity.dialog()
             .setTitle("${a.name} isn't installed")
-            .setMessage("Install it from the Play Store, or pick a different assistant.")
+            .setMessage(listOfNotNull(a.storeNote, "Install it from the Play Store, or pick a different assistant.").joinToString("\n\n"))
             .setPositiveButton("Install") { _, _ -> openStore(activity, a.pkg!!) }
             .setNeutralButton("Choose another") { _, _ -> choose(activity, onChanged) }
             .setNegativeButton("Cancel", null)
