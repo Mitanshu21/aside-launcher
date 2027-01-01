@@ -34,6 +34,10 @@ android {
     } else null
 
     buildTypes {
+        debug {
+            // Lets a dev build sit next to the Play Store install on the same phone.
+            applicationIdSuffix = ".debug"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -55,6 +59,9 @@ kotlin {
     }
 }
 
-// Intentionally no dependencies: the launcher uses only the Android framework,
-// which keeps the APK tiny and startup fast.
-dependencies {}
+// Kept to the bare minimum: the launcher uses the Android framework plus Play's tiny
+// in-app review library, which keeps the APK small and startup fast.
+dependencies {
+    // Google Play in-app review: the one-time rating popup (IPC to the Play Store, no internet permission).
+    implementation("com.google.android.play:review:2.0.2")
+}

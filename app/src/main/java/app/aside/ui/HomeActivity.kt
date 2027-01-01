@@ -15,6 +15,7 @@ import app.aside.BaseActivity
 import app.aside.R
 import app.aside.data.Prefs
 import app.aside.util.AiAssistants
+import app.aside.util.PlayReview
 import app.aside.util.Swipe
 import app.aside.util.createSwipeDetector
 import app.aside.util.dialog
@@ -111,6 +112,7 @@ class HomeActivity : BaseActivity() {
         renderAside()
         renderHomeApps()
         renderCapture()
+        PlayReview.onHomeOpened(this)
     }
 
     override fun onPause() {

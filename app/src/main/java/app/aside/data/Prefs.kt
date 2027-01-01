@@ -59,6 +59,21 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("notes_keyboard", true)
         set(v) = edit { putBoolean("notes_keyboard", v) }
 
+    /** Day (days since epoch, local time) the home screen was last opened, for the rating streak. */
+    var lastUseDay: Long
+        get() = sp.getLong("last_use_day", -1)
+        set(v) = edit { putLong("last_use_day", v) }
+
+    /** Consecutive days the home screen has been opened. */
+    var useStreak: Int
+        get() = sp.getInt("use_streak", 0)
+        set(v) = edit { putInt("use_streak", v) }
+
+    /** The Play rating popup has been requested once; never ask again. */
+    var reviewAsked: Boolean
+        get() = sp.getBoolean("review_asked", false)
+        set(v) = edit { putBoolean("review_asked", v) }
+
     var tipShown: Boolean
         get() = sp.getBoolean("tip_shown", false)
         set(v) = edit { putBoolean("tip_shown", v) }
