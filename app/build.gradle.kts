@@ -13,8 +13,8 @@ android {
         applicationId = "com.aside"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
     }
 
     // Upload key lives outside the repo (default ~/.aside-keys/keystore.properties,
